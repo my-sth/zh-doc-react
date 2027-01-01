@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ZH · 中文文档</title>
+  <style>
+    .book { fill: #333; }
+    @media (prefers-color-scheme: dark) { .book { fill: #e4e4e7; } }
+  </style>
+  <defs>
+    <mask id="zh">
+      <path fill="white" d="M0 0h64v64H0z"/>
+      <!-- Bold italic stencil lettering remains legible at favicon sizes. -->
+      <path d="M28 13h14L23 25h14M23 31l-4 12m15-12-4 12M21 37h11"
+        fill="none" stroke="black" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g class="book">
+    <!-- Back cover and exposed paper channel. -->
+    <path d="M58 15q5 2 3 9L50 54q-2 6-9 6H12Q2 60 2 52q0-2 1-4l4-3q-1 4 2 7 1 2 5 2h29q2 0 3-3l11-34z"/>
+    <!-- Rounded, slanted front cover, with transparent Z and H lettering. -->
+    <path mask="url(#zh)" d="M20 4h31q7 0 5 7L44 46q-1 4-6 4H12q-7 0-8 4l-1-5 4-10 2-2-1-2 4-9 2-2-1-2 4-9 2-2-1-2 2-4z"/>
+  </g>
+</svg>

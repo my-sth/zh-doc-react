@@ -1,0 +1,32 @@
+---
+/** Recursive static nav rows: a page anchor never doubles as a disclosure button. */
+import Icon from './Icon.astro';
+const { nodes } = Astro.props;
+---
+<ul class="nav-list">
+  {nodes.map(node => (
+    <li>
+      {node.mode === 'leaf' ? (
+        <a href={node.href} aria-current={node.current ? 'page' : undefined} title={node.label} data-category={node.category} target={node.external ? '_blank' : undefined} rel={node.external ? 'noopener' : undefined}>
+          <span>{node.label}</span>{node.external && <Icon name="external" class="external"/>}
+        </a>
+      ) : (
+        <>
+          <div class:list={['nav-parent', {'nav-current': node.current, 'nav-active-branch': node.active}]}>
+            {node.href && <a href={node.href} aria-current={node.current ? 'page' : undefined} title={node.label} data-category={node.category} target={node.external ? '_blank' : undefined} rel={node.external ? 'noopener' : undefined}><span>{node.label}</span>{node.external && <Icon name="external" class="external"/>}</a>}
+            {node.mode === 'panel' ? (
+              <button type="button" class:list={['nav-control', {'nav-full-row': !node.href}]} data-nav-enter={node.id} aria-controls={'reader-ui-panel-' + node.id} aria-label={node.href ? '进入 ' + node.label : node.label} title={node.href ? '进入 ' + node.label : undefined}>
+                {!node.href && <span>{node.label}</span>}<Icon name="chevronRight" class="nav-chevron"/>
+              </button>
+            ) : (
+              <button type="button" class:list={['nav-control', {'nav-full-row': !node.href}]} data-nav-expand aria-expanded={String(node.active)} aria-controls={'reader-ui-children-' + node.id} aria-label={node.href ? '展开或收起 ' + node.label : node.label} title={node.href ? '展开或收起 ' + node.label : undefined}>
+                {!node.href && <span>{node.label}</span>}<Icon name="chevronRight" class="nav-chevron"/>
+              </button>
+            )}
+          </div>
+          {node.mode === 'inline' && <div class="nav-children" id={'reader-ui-children-' + node.id} hidden={!node.active}><Astro.self nodes={node.children}/></div>}
+        </>
+      )}
+    </li>
+  ))}
+</ul>

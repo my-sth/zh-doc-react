@@ -1,0 +1,16 @@
+---
+/** Pre-render every section panel; one navigation DOM is shared by desktop and mobile. */
+import Icon from './Icon.astro';
+import NavTree from './NavTree.astro';
+import { navigationModel } from './navigation.mjs';
+const { items, titles, current, base } = Astro.props;
+const { panels, selected } = navigationModel(items, titles, current, base);
+---
+<nav class="navigation-shell" id="reader-ui-document-navigation" aria-label="文档目录" data-nav-current={selected}>
+  {panels.map(panel => (
+    <section class="nav-panel" id={'reader-ui-panel-' + panel.id} data-nav-panel={panel.id} hidden={panel.id !== selected} aria-label={panel.title}>
+      {panel.parent && <button type="button" class="nav-panel-back" data-nav-back={panel.parent} aria-label={'返回上一级 · ' + panel.title} title="返回上一级"><Icon name="arrowLeft"/><span>{panel.title}</span></button>}
+      <div class="nav-panel-scroll"><NavTree nodes={panel.nodes}/></div>
+    </section>
+  ))}
+</nav>

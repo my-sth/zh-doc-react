@@ -1,0 +1,24 @@
+---
+/** Pre-render all documents, sharing a single semantic reader layout. */
+import { getCollection, render } from 'astro:content';
+import Reader from '../../packages/reader-theme/Reader.astro';
+import site from '../../site.config.mjs';
+import '../react-diagrams.css';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map(entry => ({
+    params: { slug: entry.id === 'index' ? undefined : entry.data.slug ?? entry.id },
+    props: { entry, entries },
+  }));
+}
+
+const { entry, entries } = Astro.props;
+const { Content, headings } = await render(entry);
+const current = entry.data.slug ?? entry.id;
+const titles = Object.fromEntries(entries.map(item => [item.data.slug ?? item.id, item.data.title]));
+const original = entry.data.original ?? site.social[0].href;
+---
+<Reader {site} title={entry.data.title} {current} {titles} {headings} {original}>
+  <Content />
+</Reader>

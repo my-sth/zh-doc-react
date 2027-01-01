@@ -1,0 +1,129 @@
+---
+/** One responsive static document shell. A real outline exists only for two or more headings. */
+import Nav from './Nav.astro';
+import Icon from './Icon.astro';
+import { calculateLayout, bootstrapReader } from './layout-state.mjs';
+import './reader.css';
+const { site, title, current, titles, headings, original } = Astro.props;
+const base = site.base;
+const outline = headings.filter(h => h.depth >= 2 && h.depth <= 4);
+const hasOutline = outline.length >= 2;
+const layoutBootstrap = "(" + bootstrapReader.toString() + ")(" + calculateLayout.toString() + ");";
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} | {site.title}</title>
+  <link rel="icon" href={base + 'favicon.svg'}/>
+  <script is:inline>
+    (() => { const root = document.documentElement; let saved = null; try { saved = localStorage.getItem('reader:theme'); root.dataset.motion = localStorage.getItem('reader:motion') === 'reduced' ? 'reduced' : 'normal'; } catch {} root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+  </script>
+  <script is:inline>
+    document.documentElement.dataset.readerScript = "pending";
+    setTimeout(() => {
+      if (document.documentElement.dataset.readerScript !== "ready")
+        document.documentElement.dataset.readerScript = "failed";
+    }, 2500);
+  </script>
+</head>
+<body data-base={base}>
+  <a class="skip" href="#reader-ui-main">跳到正文</a>
+  <div class="reader" data-left="open" data-right={hasOutline ? 'open' : 'closed'} data-has-outline={String(hasOutline)}>
+    <script is:inline set:html={layoutBootstrap}></script>
+    <aside class="rail left" id="reader-ui-left-rail" aria-label="文档目录">
+      <div class="rail-inner" id="reader-ui-left-content" tabindex="-1">
+        <Nav items={site.sidebar} {titles} {current} {base}/>
+      </div>
+      <div class="resize" data-resize="left" role="separator" tabindex="0" aria-controls="reader-ui-left-content" aria-haspopup="dialog" title="拖动或点击调整目录宽度" aria-label="调整目录宽度" aria-orientation="vertical" aria-valuemin="180" aria-valuemax="440" aria-valuenow="264"></div>
+    </aside>
+    <div class="center">
+      <div class="reader-chrome">
+        <header class="toolbar">
+          <div class="tools">
+            <button class="icon" data-toggle="left" aria-controls="reader-ui-left-rail" aria-expanded="true" aria-label="文档目录" title="文档目录"><Icon name="menu"/><span class="local-menu-label">目录</span></button>
+            <button class="icon" data-search aria-label="搜索" aria-haspopup="dialog" aria-controls="reader-ui-search" aria-keyshortcuts="Control+K Meta+K" title="搜索 (Ctrl+K)"><Icon name="search"/></button>
+          </div>
+          <a href={base} class="brand"><span>{site.title}</span></a>
+          <div class="tools end">
+            <div class="action-items" id="reader-ui-action-items">
+              <button class="icon" type="button" data-theme-toggle aria-label="切换明暗主题" title="切换明暗主题"><Icon name="sun" class="theme-sun"/><Icon name="moon" class="theme-moon"/></button>
+              <a class="icon" href={original} target="_blank" rel="noopener" aria-label="英文原文" title="英文原文"><Icon name="external"/><span class="action-label">英文原文</span></a>
+            </div>
+            <button class="icon mobile-actions-trigger" id="reader-ui-mobile-actions-trigger" aria-label="更多操作" aria-haspopup="dialog" aria-controls="reader-ui-mobile-actions" title="更多操作"><Icon name="menu"/></button>
+            {hasOutline && <button class="icon" data-toggle="right" aria-controls="reader-ui-right-rail" aria-expanded="true" aria-label="大纲" title="大纲"><Icon name="outline"/></button>}
+          </div>
+        </header>
+        <div class="reader-local-nav">
+          <div class="mobile-menu-slot"></div>
+          {hasOutline && <details class="mobile-outline" id="reader-ui-mobile-outline">
+            <summary aria-label="大纲"><span class="outline-current" data-outline-current>大纲</span><Icon name="chevronRight" class="outline-chevron"/></summary>
+            <div class="mobile-outline-panel" id="reader-ui-mobile-outline-panel"></div>
+          </details>}
+        </div>
+      </div>
+      <main id="reader-ui-main" tabindex="-1">
+        <article data-pagefind-body>
+          <h1 data-pagefind-meta="title" id="reader-ui-top">{title}</h1>
+          <slot/>
+        </article>
+        <footer><a href={original} target="_blank" rel="noopener">阅读英文原文 <Icon name="external" class="footer-external"/></a></footer>
+      </main>
+    </div>
+    {hasOutline && <aside class="rail right" id="reader-ui-right-rail" aria-label="大纲">
+      <div class="rail-inner" id="reader-ui-right-content">
+        <nav aria-label="大纲" class="outline"><p class="rail-title">大纲</p>
+          {outline.map(h => <a href={'#' + h.slug} data-outline-link style={'--depth:' + (h.depth - 2)} title={h.text}>{h.text}</a>)}
+        </nav>
+      </div>
+      <div class="resize" data-resize="right" role="separator" tabindex="0" aria-controls="reader-ui-right-content" aria-haspopup="dialog" title="拖动或点击调整大纲宽度" aria-label="调整大纲宽度" aria-orientation="vertical" aria-valuemin="160" aria-valuemax="360" aria-valuenow="216"></div>
+    </aside>}
+  </div>
+  <dialog class="drawer" id="reader-ui-drawer" aria-label="文档目录">
+    <div class="drawer-body" id="reader-ui-drawer-navigation"></div>
+    <button class="icon drawer-close" type="button" data-close aria-label="关闭目录" title="关闭目录"><Icon name="close"/></button>
+  </dialog>
+  <template id="reader-ui-search-doc-icon"><Icon name="fileText"/></template><template id="reader-ui-search-heading-icon"><Icon name="hash"/></template>
+  <dialog class="mobile-actions" id="reader-ui-mobile-actions" aria-label="更多操作">
+    <header class="mobile-actions-head">
+      <a href={base} class="mobile-menu-brand">{site.title}</a>
+      <button class="icon" data-menu-search aria-label="搜索" aria-haspopup="dialog" aria-controls="reader-ui-search"><Icon name="search"/></button>
+      <button class="icon" data-close aria-label="关闭菜单"><Icon name="close"/></button>
+    </header>
+    <div id="reader-ui-mobile-actions-panel">
+      <a class="menu-home" href={base}>文档首页</a>
+      <div class="theme-choices" role="group" aria-label="外观主题">
+        <button type="button" data-theme-choice="light" aria-pressed="false"><Icon name="sun"/><span>浅色</span></button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false"><Icon name="moon"/><span>深色</span></button>
+      </div>
+      <label class="motion-choice"><input type="checkbox" data-motion-choice/> 减少动态效果</label>
+    </div>
+  </dialog>
+  <dialog class="search-dialog" id="reader-ui-search" aria-label="搜索文档">
+    <div class="search-head">
+      <Icon name="search" class="search-symbol"/>
+      <label class="sr-only" for="reader-ui-query">搜索关键词</label>
+      <input id="reader-ui-query" type="search" placeholder="搜索文档…" autocomplete="off" aria-controls="reader-ui-search-results"/>
+      <button class="search-clear" type="button" hidden>清除</button>
+      <button class="icon" data-close aria-label="关闭搜索"><Icon name="close"/></button>
+    </div>
+    <div class="search-body" hidden><p id="reader-ui-search-status" role="status"></p><div id="reader-ui-search-results" role="region" aria-label="搜索结果" hidden></div><button id="reader-ui-search-more" class="search-more" type="button" hidden>加载更多结果</button></div><footer class="search-foot"><div class="search-keys"><span><kbd>↑</kbd><kbd>↓</kbd> 导航</span><span><kbd>↵</kbd> 打开</span><span><kbd>Tab</kbd> 切换</span><span><kbd>Esc</kbd> 关闭</span></div><span>Pagefind · 本地搜索</span></footer>
+  </dialog>
+  <dialog class="width-dialog" id="reader-ui-width-dialog" aria-labelledby="reader-ui-width-title">
+    <div class="width-head"><strong id="reader-ui-width-title">调整栏宽</strong><button type="button" class="icon" data-width-close aria-label="关闭栏宽设置"><Icon name="close"/></button></div>
+    <label for="reader-ui-width-range">宽度 <output id="reader-ui-width-value" for="reader-ui-width-range"></output></label>
+    <input id="reader-ui-width-range" type="range" step="1"/>
+    <div class="width-actions"><button type="button" data-width-reset>恢复默认</button><button type="button" data-width-done>完成</button></div>
+    <label class="motion-choice"><input type="checkbox" data-motion-choice/> 减少动态效果</label>
+  </dialog>
+  <div class="sr-only" id="reader-ui-copy-status" role="status" aria-live="polite"></div>
+  <noscript>
+    <style>.reader{display:block!important}.rail{display:none!important}.reader-chrome{position:static!important}.reader .tools,.reader-local-nav{display:none!important}.reader-fallback{display:block!important}</style>
+  </noscript>
+  <nav class="reader-fallback noscript-nav" aria-label="静态文档目录">
+    <details><summary>交互脚本未加载 · 访问其他文档</summary><ul>{Object.entries(titles).map(([slug, name]) => <li><a href={base+(slug==='index'?'':slug+'/')}>{name}</a></li>)}</ul></details>
+  </nav>
+  <script src="./reader.ts"></script>
+</body>
+</html>

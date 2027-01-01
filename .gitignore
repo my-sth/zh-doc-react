@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.pnpm-store/
+.cache/
+examples/
+*.log
+
+# Local environments and test artifacts.
+.env
+.env.*
+!.env.example
+.local/
+playwright-report/
+test-results/

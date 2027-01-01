@@ -1,0 +1,6 @@
+React documentation by Meta Platforms, Inc. and React contributors.
+Source: https://github.com/reactjs/react.dev/tree/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Modified: Independent Chinese translation and static Astro documentation adaptation.
+Official diagrams retain attribution.
+This is an unofficial translation and is not endorsed by the React team.

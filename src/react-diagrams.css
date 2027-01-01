@@ -1,0 +1,45 @@
+/* Static React diagrams: preserve original paired light/dark assets and translated captions. */
+.react-diagram-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.react-doc-diagram {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.react-doc-diagram img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.react-doc-diagram figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 8px 0;
+}
+
+.react-doc-diagram .react-diagram-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .react-doc-diagram .react-diagram-dark {
+  display: block;
+}
+
+:root[data-theme="dark"] .react-doc-diagram .react-diagram-light {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .react-diagram-group {
+    grid-template-columns: 1fr;
+  }
+}
